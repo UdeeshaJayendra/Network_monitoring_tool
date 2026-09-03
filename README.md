@@ -24,18 +24,18 @@ Upload any `.pcap` or `.pcapng` file and receive an automated analysis of networ
 > Upload → Analyse → View Results → Download Reports
 
 ### Dashboard
-
-![Dashboard](docs/screenshots/dashboard.png)
+<img width="1913" height="988" alt="1" src="https://github.com/user-attachments/assets/07b3e619-3686-4d59-8f44-e56ab6ddcc0f" />
 
 ### Network Analysis Results
+<img width="1916" height="836" alt="2" src="https://github.com/user-attachments/assets/e9b0711b-add4-431b-aebf-01de7888e2fc" />
+<img width="1916" height="836" alt="3" src="https://github.com/user-attachments/assets/16c0e915-36a7-442a-bd62-247865ac26f5" />
+<img width="1916" height="836" alt="4" src="https://github.com/user-attachments/assets/fa82130e-1b39-451f-af61-c25601f154e9" />
+<img width="1916" height="836" alt="5" src="https://github.com/user-attachments/assets/08cfee26-a3f6-4fe4-9134-1c4a08890a9b" />
 
-![Analysis Results](docs/screenshots/analysis-results.png)
-
-### IDS Threat Detection
-
-![IDS Detection](docs/screenshots/ids-detection.png)
-
-> **Note:** Add your screenshots to the `docs/screenshots/` folder and update the filenames if necessary.
+### Report results
+<img width="1916" height="836" alt="6" src="https://github.com/user-attachments/assets/7b60d263-cd91-47cc-8b6f-8e628c62dce4" />
+<img width="1916" height="836" alt="7" src="https://github.com/user-attachments/assets/4c7fe7b3-68dd-47dd-914e-8e1c231182e9" />
+<img width="1916" height="836" alt="8" src="https://github.com/user-attachments/assets/741fd1fb-62a9-4700-906b-e6345ecabc3b" />
 
 ---
 
