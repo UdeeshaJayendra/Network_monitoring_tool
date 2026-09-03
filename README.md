@@ -2,7 +2,7 @@
 
 A Python-based **Network Monitoring and Mini Intrusion Detection System (IDS)** that analyzes network packet captures and converts raw traffic into clear, actionable security and network health insights.
 
-Upload any `.pcap` or `.pcapng` file and receive an automated analysis of network performance, protocol traffic, potential attacks, and security issues — without manually inspecting packets
+Upload any `.pcap` or `.pcapng` file and receive an automated analysis of network performance, protocol traffic, potential attacks, and security issues — without manually inspecting packets.
 
 ---
 
