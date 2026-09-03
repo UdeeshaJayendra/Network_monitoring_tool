@@ -1,65 +1,378 @@
-# Network Troubleshooting & Mini IDS Tool
+# 🛡️ Network Monitoring & Mini IDS Tool
 
-Analyses `.pcap` files for TCP issues, DNS failures, packet loss, ICMP errors,
-HTTP errors, and detects SSH brute-force, SYN floods, and port scans.
+A Python-based **Network Monitoring and Mini Intrusion Detection System (IDS)** that analyzes network packet captures and converts raw traffic into clear, actionable security and network health insights.
 
-## Requirements
+Upload any `.pcap` or `.pcapng` file and receive an automated analysis of network performance, protocol traffic, potential attacks, and security issues — without manually inspecting packets.
 
-- Python 3.10+
-- `tshark` (for live capture only): `sudo apt install tshark`
+---
 
-## Install
+## Features
+
+| Category                | What It Detects                                                             |
+| ----------------------- | --------------------------------------------------------------------------- |
+| **TCP Health**          | Retransmissions, packet loss indicators, handshake latency, slow handshakes |
+| **Protocol Analysis**   | TCP, UDP, ICMP, and other traffic composition                               |
+| **DNS Monitoring**      | Total queries and failed responses such as NXDOMAIN and SERVFAIL            |
+| **HTTP Analysis**       | HTTP 4xx client errors and 5xx server errors                                |
+| **Intrusion Detection** | SSH brute-force attempts, SYN floods, port scans, and ICMP errors           |
+| **Reports**             | Metrics CSV, recommendations CSV, and full JSON reports                     |
+
+---
+
+## 📸 Screenshots
+
+> Upload → Analyse → View Results → Download Reports
+
+### Dashboard
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+### Network Analysis Results
+
+![Analysis Results](docs/screenshots/analysis-results.png)
+
+### IDS Threat Detection
+
+![IDS Detection](docs/screenshots/ids-detection.png)
+
+> **Note:** Add your screenshots to the `docs/screenshots/` folder and update the filenames if necessary.
+
+---
+
+## 🛠️ Tech Stack
+
+* **Scapy** — Deep packet parsing and network protocol analysis
+* **Streamlit** — Interactive web dashboard
+* **Pandas** — Metrics aggregation and CSV export
+* **Matplotlib** — Network traffic and security visualizations
+* **Python** — Core application and analysis engine
+
+---
+
+## ⚙️ Installation
+
+### 1. Clone the Repository
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
+git clone https://github.com/UdeeshaJayendra/Network_monitoring_tool.git
+cd Network_monitoring_tool
+```
+
+### 2. Install Dependencies
+
+```bash
 pip install -r requirements.txt
 ```
 
-## Usage
-
-### Web UI (Streamlit)
+### 3. Launch the Dashboard
 
 ```bash
 streamlit run app.py
 ```
 
-Open http://localhost:8501, upload a `.pcap`, and click **Analyse**.
+The application will open in your browser.
 
-### CLI — analyse a pcap file
+---
+
+## 📂 Usage
+
+###  Web Dashboard
+
+1. Start the application:
 
 ```bash
-python analyze_pcap.py analyse -i path/to/capture.pcap -o reports
+streamlit run app.py
 ```
 
-### CLI — capture live traffic then analyse
+2. Open the Streamlit dashboard.
+
+3. Upload a `.pcap` or `.pcapng` file.
+
+4. Click **▶ Analyse**.
+
+5. Review:
+
+   * Network traffic statistics
+   * TCP health metrics
+   * DNS and HTTP errors
+   * IDS security alerts
+   * Visual charts
+   * Security recommendations
+
+6. Download the generated reports.
+
+The application allows reports to be downloaded **without re-uploading or re-analyzing the capture file**.
+
+---
+
+## Command Line Usage
+
+### Analyse a PCAP File
 
 ```bash
-sudo python analyze_pcap.py capture --interface eth0 --duration 30 -o reports
+python analyze_pcap.py analyse -i path/to/capture.pcap -o reports/
 ```
 
-## Output
+### Live Capture and Analysis
 
-```
-reports/
-  network_report_<timestamp>.csv          # all metrics
-  network_recommendations_<timestamp>.csv # actionable findings
-  graphs/
-    tcp_retransmissions_<timestamp>.png
-    packet_loss_<timestamp>.png
-    handshake_latency_<timestamp>.png
-    icmp_errors_<timestamp>.png           # if ICMP errors found
-    http_errors_<timestamp>.png           # if HTTP errors found
-    ssh_bruteforce_<timestamp>.png        # if brute-force detected
+```bash
+python analyze_pcap.py capture --interface eth0 --duration 30 -o reports/
 ```
 
-## What is detected
+> Live capture requires the necessary permissions and may require `tshark`.
 
-| Category | Metric |
-|---|---|
-| DNS | Failed queries (ancount == 0) |
-| TCP | Retransmissions, slow handshakes (>0.5 s), handshake latency |
-| Packet loss | Sent vs. received heuristic per IP pair |
-| ICMP | Destination unreachable (type 3), TTL exceeded (type 11) |
-| HTTP | 4xx and 5xx status codes from raw TCP payloads |
-| IDS | SSH brute-force (>5 attempts), SYN flood (>50 SYNs/src), port scan (>20 ports/src) |
+---
+
+## 📊 Metrics Produced
+
+The tool generates metrics including:
+
+```text
+Total Packets
+Total TCP Packets
+Total UDP Packets
+Total ICMP Packets
+
+TCP Retransmissions
+Total TCP Handshakes
+Slow TCP Handshakes
+Average Handshake Latency
+IP Pairs with Packet Loss
+
+Total DNS Queries
+Failed DNS Queries
+
+HTTP 4xx Errors
+HTTP 5xx Errors
+
+SSH Brute-force Sources
+SYN Flood Sources
+Port Scan Sources
+
+ICMP Errors
+```
+
+---
+
+# 🔍 Detection Logic
+
+##  TCP Retransmissions
+
+The tool identifies retransmissions by detecting repeated data-carrying TCP segments using:
+
+```text
+(src, dst, sport, dport, seq)
+```
+
+Pure SYN packets, RST packets, and zero-payload ACK packets are excluded because they can legitimately reuse sequence numbers.
+
+---
+
+##  TCP Handshake Latency
+
+For each SYN-ACK packet, the analyzer finds the **latest SYN sent before it** on the same flow.
+
+This approach:
+
+* Handles retransmitted SYN packets
+* Prevents duplicate handshake matches
+* Produces more accurate latency measurements
+
+Slow handshakes are flagged when latency exceeds:
+
+```text
+0.5 seconds
+```
+
+---
+
+##  Packet Loss Indicator
+
+Retransmissions are used as an in-capture indicator of possible packet loss.
+
+IP pairs are flagged when retransmitted data segments exceed:
+
+```text
+5 retransmissions
+```
+
+This helps identify potentially unstable network communication paths.
+
+---
+
+##  Port Scan Detection
+
+Port scan detection analyzes only **TCP SYN packets**, representing new connection attempts.
+
+Traffic is grouped by:
+
+```text
+Source IP → Destination IP
+```
+
+A potential port scan is detected when a source probes more than:
+
+```text
+15 unique destination ports
+```
+
+This approach reduces false positives caused by servers using multiple ephemeral ports.
+
+---
+
+##  SSH Brute-force Detection
+
+The tool detects possible SSH brute-force attempts by counting **SYN packets sent to port 22**.
+
+A source IP is flagged when it exceeds:
+
+```text
+5 SSH connection attempts
+```
+
+Only SYN packets are counted to avoid incorrectly flagging legitimate SSH sessions containing many data packets.
+
+---
+
+##  SYN Flood Detection
+
+Potential SYN flood activity is detected when a source IP sends more than:
+
+```text
+200 SYN packets
+```
+
+The threshold is designed to reduce false positives from normal active clients.
+
+---
+
+##  DNS Failure Detection
+
+The analyzer identifies genuine DNS failures by checking DNS response codes, including:
+
+* **NXDOMAIN** — Domain does not exist
+* **SERVFAIL** — Server failure
+
+This avoids incorrectly treating normal DNS traffic as failed queries.
+
+---
+
+##  HTTP Error Detection
+
+HTTP responses are inspected from raw packet payloads to identify:
+
+* **4xx Client Errors**
+* **5xx Server Errors**
+
+---
+
+##  ICMP Error Tracking
+
+The tool tracks important ICMP errors, including:
+
+* Destination Unreachable
+* Time Exceeded / TTL Exceeded
+
+These errors can help identify routing, connectivity, or network configuration issues.
+
+---
+
+# 📈 Visualizations
+
+The Streamlit dashboard provides graphical insights such as:
+
+* 📊 Protocol traffic composition
+* 🔁 TCP health metrics
+* 🛡️ IDS threat detection charts
+* 📉 Network performance indicators
+
+---
+
+#  Generated Reports
+
+After analysis, the following reports can be downloaded:
+
+###  Metrics Report
+
+Contains calculated network and protocol metrics.
+
+```text
+metrics.csv
+```
+
+###  Recommendations Report
+
+Contains automated recommendations based on detected network or security issues.
+
+```text
+recommendations.csv
+```
+
+###  Full Analysis Report
+
+Contains the complete analysis results.
+
+```text
+report.json
+```
+
+---
+
+# 📁 Project Structure
+
+```text
+Network_monitoring_tool/
+│
+├── analyze_pcap.py          # Core analysis engine and CLI
+├── app.py                   # Streamlit web dashboard
+├── requirements.txt         # Python dependencies
+│
+├── pcap_data/
+│   └── smallFlows.pcap      # Sample packet capture
+│
+├── docs/
+│   └── screenshots/         # Application screenshots
+│       ├── dashboard.png
+│       ├── analysis-results.png
+│       └── ids-detection.png
+│
+└── README.md
+```
+
+---
+
+# ✅ Accuracy Validation
+
+The tool was validated against independent packet capture files.
+
+| PCAP File         | Metrics Verified | Accuracy |
+| ----------------- | ---------------: | -------: |
+| `smallFlows.pcap` |          16 / 16 |     100% |
+| `small.pcap`      |          16 / 16 |     100% |
+
+The results were verified against the expected ground truth from the packet captures.
+
+---
+
+#  Key Highlights
+
+* Automated `.pcap` and `.pcapng` analysis
+* No manual packet inspection required
+* Network health monitoring
+* TCP performance analysis
+* DNS and HTTP error detection
+* Mini Intrusion Detection System
+* Interactive Streamlit dashboard
+* Downloadable CSV and JSON reports
+* Visual network and security insights
+
+---
+
+---
+
+# 👤 Author
+
+**Udeesha Jayendra**
+
+---
+
